@@ -33,18 +33,13 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="{{ meta.siteName }}" href="/feed.xml">
 
-  {# Fonts: one request.
-     Inika          — headings, wordmark and prose
-     JetBrains Mono — the annotation layer (labels, dates, code) #}
+  {# md.css loads its own font (IBM Plex Mono). site.css is only the glue
+     md.css can't know about: the theme toggle, screen-reader text, poems,
+     front matter and syntax highlighting. #}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inika:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap">
-
-  <link rel="stylesheet" href="{{ '/css/output.css' | url }}">
-
-  {% if usePrism %}
-    <link href="https://unpkg.com/prismjs@1.20.0/themes/prism-okaidia.css" rel="stylesheet">
-  {% endif %}
+  <link rel="stylesheet" href="{{ '/css/md/md.css' | url }}">
+  <link rel="stylesheet" href="{{ '/css/site.css' | url }}">
 
   <!-- Open Graph -->
   <meta property="og:site_name" content="{{ meta.siteName }}">
@@ -61,7 +56,7 @@
   <meta name="twitter:creator" content="{{ meta.twitter }}">
 </head>
 <body>
-  <a href="#main" class="sr-only focus:not-sr-only">Skip to content</a>
+  <a href="#main" class="sr-only">Skip to content</a>
 
   {% include "nav.njk" %}
 
@@ -80,11 +75,12 @@
           (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       }
 
-      {# The visible glyph is swapped by CSS off data-theme; the script only
-         has to keep the accessible name in sync with it. #}
+      {# The visible "theme: …" text is swapped by CSS off data-theme; the
+         script keeps the accessible name in sync, starting with the visible
+         text so voice control users can say what they see. #}
       function label() {
         var next = current() === "dark" ? "light" : "dark";
-        btn.setAttribute("aria-label", "Switch to " + next + " theme");
+        btn.setAttribute("aria-label", "theme: " + current() + ", switch to " + next);
       }
 
       label();

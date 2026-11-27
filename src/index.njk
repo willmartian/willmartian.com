@@ -4,36 +4,30 @@
 ---
 
 <main id="main">
-
-  <h1 class="rise rise-1">
-    <a href="{{ '/' | url }}" class="wordmark wordmark-lg"><span class="scheme">w://</span>martian</a>
-  </h1>
-
-  <p class="rise rise-2">
+  <p>
     I'm a software engineer, designer, and writer based in Atlanta. Below are thoughts and poems on life, technology, etc.
   </p>
 
-  <p class="rise rise-3 home-lede-end">
-    <a href="/about/">more about me →</a>
-  </p>
+  <h2>Writing</h2>
 
-  <section class="rise rise-4">
-    <div class="entry-list">
+  {# The index reads as a revision history, so it's a table with
+     fixed-width dates. #}
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Title</th>
+        <th>Type</th>
+      </tr>
+    </thead>
+    <tbody>
       {% for item in collections.writing | reverse %}
-        <article class="entry">
-          <time class="entry-date" datetime="{{ item.date | isoDate }}">{{ item.date | revDate }}</time>
-          <a href="{{ item.url }}" class="entry-title">{{ item.data.title }}</a>
-          {% if "poems" in item.data.tags %}
-            <span class="entry-tag entry-tag-poem annotate">poem</span>
-          {% else %}
-            <span class="entry-tag entry-tag-blog annotate">blog</span>
-          {% endif %}
-          {% if item.data.blurb %}
-            <p class="entry-blurb">{{ item.data.blurb }}</p>
-          {% endif %}
-        </article>
+        <tr>
+          <td><time datetime="{{ item.date | isoDate }}">{{ item.date | revDate }}</time></td>
+          <td><a href="{{ item.url }}">{{ item.data.title }}</a></td>
+          <td>{% if "poems" in item.data.tags %}poem{% else %}post{% endif %}</td>
+        </tr>
       {% endfor %}
-    </div>
-  </section>
-
+    </tbody>
+  </table>
 </main>

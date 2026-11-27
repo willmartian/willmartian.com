@@ -2,7 +2,6 @@
 title: "Conditionally Rendering JavaScript Templates in Eleventy"
 blurb: "Show this if that, but dont show this unless both of those."
 date: 2021-02-06
-usePrism: true
 eleventyExcludeFromCollections: true
 ---
 

@@ -5,7 +5,7 @@ date: 2026-07-31
 comments: "https://fosstodon.org/@willmartian/117015584706995982"
 ---
 
-<pre class="py-4 leading-relaxed">
+<pre>
 Have you ever read that old sci-fi book
 <i>Oh Please, Do Not Build the Torment Nexus</i>?
 If not, you really should go take a look,

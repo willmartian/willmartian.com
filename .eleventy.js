@@ -2,24 +2,11 @@
 
 import fs from "fs";
 import path from "path";
-import postcss from "postcss";
-import tailwindcss from "@tailwindcss/postcss";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import pluginRss from "@11ty/eleventy-plugin-rss";
 
-const processor = postcss([tailwindcss()]);
-
 /** @param {import("@11ty/eleventy").UserConfig} eleventyConfig */
 export default function (eleventyConfig) {
-  eleventyConfig.on("eleventy.before", async () => {
-    const inputPath = path.resolve("./src/css/style.css");
-    const outputPath = "./_site/css/output.css";
-    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-    const css = fs.readFileSync(inputPath, "utf8");
-    const result = await processor.process(css, { from: inputPath, to: outputPath });
-    fs.writeFileSync(outputPath, result.css);
-  });
-
   /** The 404 page is the "404" poem itself, served verbatim at /404.html.
       Eleventy gives a page one permalink, so copy the built poem into place. */
   eleventyConfig.on("eleventy.after", async ({ dir }) => {
@@ -29,10 +16,11 @@ export default function (eleventyConfig) {
     }
   });
 
-  eleventyConfig.addWatchTarget("./src/css/style.css");
   eleventyConfig.addPassthroughCopy("./src/favicon.svg");
   eleventyConfig.addPassthroughCopy("./src/files");
   eleventyConfig.addPassthroughCopy("./src/robots.txt");
+  eleventyConfig.addPassthroughCopy({ "node_modules/md.css/src": "css/md" });
+  eleventyConfig.addPassthroughCopy("./src/css/site.css");
 
   eleventyConfig.addShortcode("year", () => `${new Date().getFullYear()}`);
 

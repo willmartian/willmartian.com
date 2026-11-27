@@ -1,17 +1,19 @@
 {# TODO: add a contact email here — a hiring manager should not have to
-   hunt for one. e.g. <a href="mailto:you@willmartian.com">email</a> #}
-<footer class="site-footer">
-  <div>
-    <div class="footer-links">
-      <span>© {% year %} Will Martin</span>
-      <span aria-hidden="true">·</span>
-      <a href="https://github.com/willmartian">github</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://fosstodon.org/@willmartian" rel="me">mastodon</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://www.linkedin.com/in/willmartindev/">linkedin</a>
-      <span aria-hidden="true">·</span>
-      <a href="/feed.xml">rss</a>
-    </div>
-  </div>
+   hunt for one. e.g. <li><a href="mailto:you@willmartian.com">email</a></li> #}
+<footer>
+  <nav aria-label="Elsewhere">
+    <ul>
+      <li><a href="https://github.com/willmartian">github</a></li>
+      <li><a href="https://fosstodon.org/@willmartian" rel="me">mastodon</a></li>
+      <li><a href="https://www.linkedin.com/in/willmartindev/">linkedin</a></li>
+      <li><a href="/feed.xml">rss</a></li>
+    </ul>
+  </nav>
+  <p>
+    <small>© {% year %} Will Martin</small>
+    {# Shows the current theme, like a setting. Both values ship in the markup
+       and CSS picks which one shows, so it's right at first paint even
+       before the script runs. #}
+    <button type="button" data-theme-toggle aria-label="Switch color theme">theme: <span class="theme-is-light">light</span><span class="theme-is-dark">dark</span></button>
+  </p>
 </footer>

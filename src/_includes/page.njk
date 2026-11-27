@@ -2,7 +2,8 @@
 layout: base.njk
 ---
 
-<main id="main"{% if wide %} class="wide"{% endif %}>
-  <h1>{{ title }}</h1>
+<main id="main">
+  {# Posts and poems print their own title, in a header with their metadata #}
+  {% if not ownTitle %}<h1>{{ title }}</h1>{% endif %}
   {{ content | safe }}
 </main>

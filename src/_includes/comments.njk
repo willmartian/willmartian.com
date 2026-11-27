@@ -1,0 +1,65 @@
+{% if comments %}
+  <section>
+    <h2>Comments</h2>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/ap-comments@0.1.1/dist/ap-comments.js"></script>
+    <ap-comments src="{{ comments }}"></ap-comments>
+
+    {# ap-comments only exposes two custom properties and six ::part() hooks,
+       which leaves its hardcoded display-name colour and the mention links
+       inside .content unthemeable. Custom properties do cross the shadow
+       boundary, so adopt a stylesheet into the shadow root and use the md.css
+       tokens directly. No-ops on browsers without adoptedStyleSheets. #}
+    <script type="module">
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(`
+        :host { max-width: 100%; font-family: var(--font); }
+
+        article.comment {
+          padding: 0;
+          margin-bottom: var(--row);
+        }
+
+        .content { margin-block: 0; }
+        .footer { margin-block-end: 0; }
+
+        .content { color: var(--text-color); }
+        .content a { color: var(--anchor-color); text-decoration: none; }
+        .content a:hover { text-decoration: underline; }
+        .muted, .time, .action-bar > *, .author-link { color: var(--dim-color); }
+
+        /* One-row byline: avatar, name, then the dim @handle on the same
+           line. The component stacks name and handle in a column beside a
+           48px avatar box, so flatten that and size the box, not just the img. */
+        .header { align-items: center; gap: 1ch; line-height: var(--row); }
+        .avatar { flex: none; width: var(--row); height: var(--row); margin: 0; }
+        .avatar > img { width: 100%; height: 100%; border-radius: 0; display: block; }
+        .avatar:hover::before { background: transparent; }
+        .details { flex-direction: row; align-items: baseline; gap: 1ch; min-width: 0; }
+        .name { flex: none; max-width: 60%; width: auto; font-size: 1em; font-weight: 600; color: var(--strong-color); }
+        .author-link { margin: 0; flex: 1; min-width: 0; }
+
+        /* Replies indent like a nested Markdown list */
+        .nested-replies {
+          margin-left: 0;
+          padding-left: 3ch;
+          border-left: 0;
+        }
+        /* One blank row between the post's totals and the first comment */
+        #comment-list { margin-top: var(--row); }
+      `);
+
+      await customElements.whenDefined("ap-comments");
+      for (const el of document.querySelectorAll("ap-comments")) {
+        await el.updateComplete;
+        const root = el.shadowRoot;
+        if (root?.adoptedStyleSheets) {
+          root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+        }
+      }
+    </script>
+    <p>
+      {# md.css adds the ↗ to external links itself #}
+      <a target="_blank" rel="noopener" href="{{ comments }}">Join the conversation on Mastodon<span class="sr-only"> (opens in a new tab)</span></a>
+    </p>
+  </section>
+{% endif %}
