@@ -1,22 +1,5 @@
 /* Site-specific glue on top of md.css. Everything else comes from md.css. */
 
-/* Body copy in true black / white rather than md.css's off tones, so the
-   off tones are left for the chrome around it, like the line numbers. Each
-   selector matches the md.css rule it overrides, so it wins on order. */
-:root {
-  --text-color: var(--strong-color);
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --text-color: var(--strong-color);
-  }
-}
-
-:root[data-theme="light"] {
-  --text-color: var(--strong-color);
-}
-
 .sr-only:not(:focus) {
   position: absolute;
   width: 1px;
