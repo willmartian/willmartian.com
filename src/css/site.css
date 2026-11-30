@@ -35,6 +35,110 @@
   color: var(--text-color);
 }
 
+/* Images over an ASCII rendering of themselves (asciiImage.js), which shows
+   until the image loads. The ASCII is at the page's type size, so it sits on
+   the text grid, and comes in several widths; the frame is as wide as the
+   one that shows, and the image fills the frame. */
+
+.ascii-image {
+  container-type: inline-size;
+}
+
+.ascii-image-frame {
+  position: relative;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  overflow: hidden;
+}
+
+.ascii-image pre {
+  inline-size: calc(var(--columns) * 1ch);
+  block-size: calc(var(--rows) * var(--row));
+  margin: 0;
+  overflow: hidden;
+  color: var(--dim-color);
+}
+
+/* Each character takes the photo's colour at its spot, from the tiny copy
+   asciiImage.js embeds. Without background-clip: text it stays dim. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .ascii-image pre {
+    background-image: var(--ascii-colors);
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* With JS, the text colour starts dim, painted over the colours, and
+     base.njk's script clears it: dim ASCII, then colour, then the photo */
+  @media (scripting: enabled) {
+    .ascii-image pre {
+      color: var(--dim-color);
+      transition: color 0.15s ease-out;
+    }
+
+    .ascii-image[data-colored] pre {
+      color: transparent;
+    }
+  }
+}
+
+.ascii-image pre::before,
+.ascii-image pre::after {
+  content: none;
+}
+
+/* The widest rendering that fits the column. Container query lengths in ch
+   use the container's font, so these match the 1ch columns above. Keep the
+   widths in step with WIDTHS in asciiImage.js. */
+@container (width < 30ch) { .ascii-image pre:not([data-columns="20"]) { display: none; } }
+@container (30ch <= width < 40ch) { .ascii-image pre:not([data-columns="30"]) { display: none; } }
+@container (40ch <= width < 50ch) { .ascii-image pre:not([data-columns="40"]) { display: none; } }
+@container (50ch <= width < 60ch) { .ascii-image pre:not([data-columns="50"]) { display: none; } }
+@container (60ch <= width < 70ch) { .ascii-image pre:not([data-columns="60"]) { display: none; } }
+@container (70ch <= width < 80ch) { .ascii-image pre:not([data-columns="70"]) { display: none; } }
+@container (width >= 80ch) { .ascii-image pre:not([data-columns="80"]) { display: none; } }
+
+.ascii-image img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* With JS, the image waits for base.njk's script to reveal it, so the
+   ASCII always shows for a moment */
+@media (scripting: enabled) {
+  .ascii-image img {
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .ascii-image[data-revealed] img {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii-image img,
+  .ascii-image pre {
+    transition: none;
+  }
+}
+
+/* One rendering per theme: a dense character is ink, dark on light and
+   bright on dark. Same selectors as the theme toggle above. */
+.ascii-image [data-theme-only="dark"] { display: none; }
+:root[data-theme="dark"] .ascii-image [data-theme-only="light"] { display: none; }
+:root[data-theme="dark"] .ascii-image [data-theme-only="dark"] { display: block; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ascii-image [data-theme-only="light"] { display: none; }
+  :root:not([data-theme="light"]) .ascii-image [data-theme-only="dark"] { display: block; }
+}
+
 /* Custom elements are inline by default; this one holds blocks, and md.js
    only snaps block-level elements to the row grid. */
 ap-comments {

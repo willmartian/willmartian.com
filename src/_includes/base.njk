@@ -94,6 +94,50 @@
         label();
       });
     })();
+
+    {# ASCII image placeholders reveal in three phases once they scroll into
+       view: dim ASCII, then the ASCII in the photo's colours at COLOR_MS,
+       then the photo fades in at PHOTO_MS or once it loads, whichever is
+       later. Without JS, site.css shows the colours and never hides the
+       photo. #}
+    (function () {
+      var COLOR_MS = 500;
+      var PHOTO_MS = 1000;
+      var figures = document.querySelectorAll(".ascii-image");
+      if (!figures.length || !("IntersectionObserver" in window)) {
+        for (var i = 0; i < figures.length; i++) {
+          figures[i].setAttribute("data-colored", "");
+          figures[i].setAttribute("data-revealed", "");
+        }
+        return;
+      }
+
+      function wait(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      function reveal(figure) {
+        var img = figure.querySelector("img");
+        wait(COLOR_MS).then(function () {
+          figure.setAttribute("data-colored", "");
+        });
+        {# decode() waits for the image to load; on an error, show the alt text #}
+        var loaded = img.decode().catch(function () {});
+        Promise.all([wait(PHOTO_MS), loaded]).then(function () {
+          figure.setAttribute("data-revealed", "");
+        });
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          reveal(entry.target);
+        });
+      }, { threshold: 0.25 });
+
+      for (var j = 0; j < figures.length; j++) observer.observe(figures[j]);
+    })();
   </script>
 </body>
 </html>

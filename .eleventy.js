@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import pluginRss from "@11ty/eleventy-plugin-rss";
+import { asciiImage } from "./asciiImage.js";
 
 /** @param {import("@11ty/eleventy").UserConfig} eleventyConfig */
 export default function (eleventyConfig) {
@@ -21,6 +22,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("./src/robots.txt");
   eleventyConfig.addPassthroughCopy({ "node_modules/md.css/src": "css/md" });
   eleventyConfig.addPassthroughCopy("./src/css/site.css");
+
+  eleventyConfig.addShortcode("asciiImage", asciiImage);
 
   eleventyConfig.addShortcode("year", () => `${new Date().getFullYear()}`);
 
