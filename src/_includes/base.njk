@@ -138,6 +138,37 @@
 
       for (var j = 0; j < figures.length; j++) observer.observe(figures[j]);
     })();
+
+    {# The writing index fades at an edge with more table beyond it. site.css
+       drives that off the scroll position where scroll-driven animations
+       exist (Firefox has them from 159); elsewhere this marks the edges
+       instead. A 1px sentinel sits at each end of the header row, and one
+       that's out of the table's view means there's more that way. #}
+    (function () {
+      var table = document.querySelector(".writing-index");
+      if (!table || !table.tHead || CSS.supports("animation-timeline", "scroll()")) return;
+
+      var cells = table.tHead.rows[0].cells;
+      var start = document.createElement("span");
+      var end = document.createElement("span");
+      [start, end].forEach(function (sentinel) {
+        sentinel.setAttribute("aria-hidden", "true");
+        sentinel.style.cssText = "position: absolute; inset-block-start: 0; inline-size: 1px; block-size: 1px";
+      });
+      {# The cells are position: relative, so these sit at the row's very ends #}
+      start.style.insetInlineStart = "0";
+      end.style.insetInlineEnd = "0";
+      cells[0].append(start);
+      cells[cells.length - 1].append(end);
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          table.toggleAttribute(entry.target === start ? "data-more-start" : "data-more-end", !entry.isIntersecting);
+        });
+      }, { root: table });
+      observer.observe(start);
+      observer.observe(end);
+    })();
   </script>
 </body>
 </html>

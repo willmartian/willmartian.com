@@ -180,6 +180,68 @@ ap-comments {
   color: var(--accent-color);
 }
 
+/* Writing index: each entry stays on one line, like a row in a source
+   file. When the column is too narrow, md.css lets the table scroll
+   sideways rather than squeezing titles to a word per line. */
+.writing-index :is(th, td) {
+  white-space: nowrap;
+}
+
+/* The table fades out at each edge with more of it beyond. The mask is
+   opaque minus a gradient band at each end, and a scroll-driven animation
+   grows each band from 0 as the table scrolls away from that end. When
+   the table fits, the scroll timeline is inactive and nothing fades.
+   The animation is gated on support: without a scroll timeline it would
+   run once on the clock and stop at its end state, fading the left edge
+   and not the right, which is backwards. Those browsers (Firefox before
+   159) get data-more-start / data-more-end from base.njk's script instead,
+   and the bands transition in and out. */
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.writing-index {
+  --fade-size: 3rem;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+}
+
+@supports (animation-timeline: scroll()) {
+  .writing-index {
+    animation: writing-index-fade-start linear both, writing-index-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .writing-index {
+    transition: --fade-start 0.2s, --fade-end 0.2s;
+  }
+
+  .writing-index[data-more-start] { --fade-start: var(--fade-size); }
+  .writing-index[data-more-end] { --fade-end: var(--fade-size); }
+}
+
+@keyframes writing-index-fade-start {
+  to { --fade-start: var(--fade-size); }
+}
+
+@keyframes writing-index-fade-end {
+  from { --fade-end: var(--fade-size); }
+}
+
 /* The theme button's 1ch of padding is its hover box; pull it back so the
    button doesn't sit indented when it wraps to its own line on a phone. */
 footer button {

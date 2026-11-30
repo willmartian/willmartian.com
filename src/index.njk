@@ -8,23 +8,26 @@
     I'm a software engineer, designer, and writer based in Atlanta. Below are thoughts and poems on life, technology, etc.
   </p>
 
-  <h2>Writing</h2>
+  <h2 id="writing">Writing</h2>
 
   {# The index reads as a revision history, so it's a table with
-     fixed-width dates. Sortable via md.js; it starts newest first. #}
-  <table data-sortable>
+     fixed-width dates. Sortable via md.js; it starts newest first.
+     Rows stay on one line and the table scrolls sideways when the column
+     is too narrow, so it's focusable for keyboard scrolling and named by
+     the heading. #}
+  <table class="writing-index" data-sortable tabindex="0" aria-labelledby="writing">
     <thead>
       <tr>
-        <th aria-sort="descending">Date</th>
         <th>Title</th>
+        <th aria-sort="descending">Date</th>
         <th>Type</th>
       </tr>
     </thead>
     <tbody>
       {% for item in collections.writing | reverse %}
         <tr>
-          <td><time datetime="{{ item.date | isoDate }}">{{ item.date | revDate }}</time></td>
           <td><a href="{{ item.url }}">{{ item.data.title }}</a></td>
+          <td><time datetime="{{ item.date | isoDate }}">{{ item.date | revDate }}</time></td>
           <td>{% if "poems" in item.data.tags %}poem{% else %}post{% endif %}</td>
         </tr>
       {% endfor %}
