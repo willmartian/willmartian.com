@@ -180,6 +180,12 @@ ap-comments {
   color: var(--accent-color);
 }
 
+/* The theme button's 1ch of padding is its hover box; pull it back so the
+   button doesn't sit indented when it wraps to its own line on a phone. */
+footer button {
+  margin-inline-start: -1ch;
+}
+
 /* Header: the wordmark and nav on one line, identical on every page. The
    wordmark is an <h1> on the homepage and a link elsewhere; both render the
    same, without the setext underline or link brackets. */
